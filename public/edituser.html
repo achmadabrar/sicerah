@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Pengguna - SICERAH</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+  <!-- Sidebar -->
+  <div id="sidebar"></div>
+
+  <!-- Main -->
+  <main class="ml-60 p-6 min-h-screen overflow-y-auto">
+    <h1 class="text-2xl font-bold mb-6">Edit Pengguna</h1>
+
+    <form id="editUserForm" class="bg-white p-6 rounded shadow max-w-lg">
+      <div class="mb-4">
+        <label class="block mb-2 font-medium">NIP</label>
+        <input id="nip" name="nip" type="text" readonly
+               class="w-full border rounded px-3 py-2 bg-gray-100" />
+      </div>
+
+      <div class="mb-4">
+        <label class="block mb-2 font-medium">Nama</label>
+        <input id="nama" name="nama" type="text" required
+               class="w-full border rounded px-3 py-2" />
+      </div>
+
+      <div class="mb-4">
+        <label class="block mb-2 font-medium">Role</label>
+        <select id="role" name="role" class="w-full border rounded px-3 py-2">
+          <option value="petugas gedung">Petugas Gedung</option>
+          <option value="petugas laundry">Petugas Laundry</option>
+          <option value="admin">Admin</option>
+          <option value="katim">Katim</option>
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <label class="block mb-2 font-medium">Ganti Password</label>
+        <input id="password" name="password" type="password"
+               placeholder="Kosongkan jika tidak ingin mengganti"
+               class="w-full border rounded px-3 py-2" />
+      </div>
+
+      <button type="submit"
+              class="bg-green-700 text-white px-4 py-2 rounded hover:bg-green-800">
+        Simpan Perubahan
+      </button>
+    </form>
+  </main>
+
+  <script>
+    // Load sidebar
+    fetch("sidebar.html")
+      .then(res => res.text())
+      .then(html => {
+        document.getElementById("sidebar").innerHTML = html;
+        const aside = document.querySelector("#sidebar aside");
+        aside.classList.add("fixed", "left-0", "top-0", "h-screen");
+      });
+
+    // Ambil ID dari query
+    const params = new URLSearchParams(window.location.search);
+    const userId = params.get("id");
+
+    // Prefill data user
+    fetch(`http://localhost:5000/api/auth/users/${userId}`)
+      .then(res => res.json())
+      .then(user => {
+        document.getElementById("nip").value = user.nip;
+        document.getElementById("nama").value = user.nama;
+        document.getElementById("role").value = user.role;
+      })
+      .catch(err => console.error("Gagal load user:", err));
+
+    // Submit form
+    document.getElementById("editUserForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const nama = document.getElementById("nama").value;
+      const role = document.getElementById("role").value;
+      const password = document.getElementById("password").value;
+
+      const res = await fetch(`http://localhost:5000/api/auth/users/${userId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nama, role, password })
+      });
+
+      if (res.ok) {
+        alert("User berhasil diperbarui!");
+        window.location.href = "users.html";
+      } else {
+        alert("Gagal update user");
+      }
+    });
+  </script>
+</body>
+</html>

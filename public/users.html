@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Pengguna - SICERAH</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+  <!-- Sidebar -->
+  <div id="sidebar"></div>
+
+  <!-- Main Content -->
+  <main class="ml-60 p-6 min-h-screen overflow-y-auto">
+    <h1 class="text-2xl font-bold mb-6">Daftar Pengguna</h1>
+
+    <!-- Table -->
+    <div class="overflow-x-auto bg-white rounded-lg shadow mb-6">
+      <table class="w-full text-sm text-center border-collapse">
+        <thead class="bg-green-900 text-white">
+          <tr>
+            <th class="p-2">NIP</th>
+            <th>Nama</th>
+            <th>Role</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="userTableBody">
+          <tr><td colspan="4" class="p-4">Loading data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Detail User -->
+    <div id="userDetail" class="hidden bg-white shadow rounded-lg p-6">
+      <h2 class="text-xl font-semibold mb-4">Detail Pengguna</h2>
+      <p><strong>NIP:</strong> <span id="detailNip"></span></p>
+      <p><strong>Nama:</strong> <span id="detailNama"></span></p>
+      <p><strong>Role:</strong> <span id="detailRole"></span></p>
+    </div>
+  </main>
+
+  <script>
+    // Load sidebar
+    fetch("sidebar.html")
+      .then(res => res.text())
+      .then(html => {
+        document.getElementById("sidebar").innerHTML = html;
+        const aside = document.querySelector("#sidebar aside");
+        aside.classList.add("fixed", "left-0", "top-0", "h-screen");
+      });
+
+    // Ambil data user dari backend
+    fetch("http://localhost:5000/api/auth/users")
+      .then(res => res.json())
+      .then(data => {
+        const tbody = document.getElementById("userTableBody");
+        tbody.innerHTML = "";
+
+        if (data.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" class="p-4">Belum ada pengguna</td></tr>`;
+          return;
+        }
+
+        data.forEach(item => {
+          const tr = document.createElement("tr");
+          tr.classList.add("border-t", "hover:bg-gray-100", "cursor-pointer");
+          tr.innerHTML = `
+            <td class="p-2">${item.nip}</td>
+            <td>${item.nama}</td>
+            <td>${item.role}</td>
+            <td>
+              <a href="edituser.html?id=${item.id}" 
+                 class="text-blue-600 hover:underline">Edit</a>
+            </td>
+          `;
+
+          // Klik baris → tampilkan detail user
+          tr.addEventListener("click", (e) => {
+            // biar klik link edit tidak ikut trigger detail
+            if (e.target.tagName.toLowerCase() === "a") return;
+
+            document.getElementById("userDetail").classList.remove("hidden");
+            document.getElementById("detailNip").textContent = item.nip;
+            document.getElementById("detailNama").textContent = item.nama;
+            document.getElementById("detailRole").textContent = item.role;
+          });
+
+          tbody.appendChild(tr);
+        });
+      })
+      .catch(err => {
+        console.error(err);
+        document.getElementById("userTableBody").innerHTML =
+          `<tr><td colspan="4" class="p-4 text-red-600">Gagal memuat data</td></tr>`;
+      });
+  </script>
+</body>
+</html>

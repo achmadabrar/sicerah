@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login SICERAH</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root { font-family: 'Poppins', sans-serif; }
+    /* small shake animation for wrong login */
+    @keyframes shake {
+      10%, 90% { transform: translateX(-1px); }
+      20%, 80% { transform: translateX(2px); }
+      30%, 50%, 70% { transform: translateX(-4px); }
+      40%, 60% { transform: translateX(4px); }
+    }
+  </style>
+</head>
+<body class="relative min-h-screen flex items-center justify-center p-4 bg-gray-900">
+
+  <!-- Background image + overlay -->
+  <div class="absolute inset-0">
+    <img src="../public/images/background.png" alt="Background" class="w-full h-full object-cover">
+    <div class="absolute inset-0 bg-black" style="opacity: 0.9;"></div>
+  </div>
+
+  <!-- Card -->
+  <main class="relative z-10 w-full max-w-md">
+    <div id="card" class="bg-white rounded-2xl shadow-xl p-10">
+      <!-- Logo -->
+      <div class="flex justify-center mb-6">
+        <img src="../public/images/logo.png" alt="SICERAH Logo" class="w-28 md:w-36 lg:w-40 h-auto object-contain">
+      </div>
+
+      <!-- Error message -->
+      <div id="errorMsg" class="hidden mb-4 text-sm text-red-700 bg-red-100 border border-red-200 rounded px-3 py-2">
+        NIP atau password salah. Coba lagi.
+      </div>
+
+      <!-- Login form -->
+      <form id="loginForm" class="space-y-5" onsubmit="return handleLogin(event)" novalidate>
+        <div>
+          <label for="nip" class="block text-gray-700 font-medium mb-2">NIP</label>
+          <input id="nip" name="nip" type="text" inputmode="numeric" autocomplete="username" required
+                 placeholder="Masukkan NIP"
+                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:outline-none" />
+        </div>
+
+        <div>
+          <label for="password" class="block text-gray-700 font-medium mb-2">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required
+                 placeholder="Masukkan password"
+                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:outline-none" />
+        </div>
+
+        <button type="submit"
+                class="w-full py-3 bg-[#215a2d] hover:bg-[#1c4f25] text-white font-semibold rounded-lg transition">
+          Masuk
+        </button>
+      </form>
+
+      <p class="mt-4 text-xs text-gray-500 text-center">© Asrama Haji Bekasi 2025</p>
+    </div>
+  </main>
+
+  <script>
+  async function handleLogin(e) {
+    e.preventDefault();
+    hideError();
+
+    const nip = document.getElementById('nip').value.trim();
+    const password = document.getElementById('password').value;
+
+    try {
+      const res = await fetch("http://localhost:5000/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nip, password })
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        // simpan session kalau perlu
+        try { sessionStorage.setItem('sicerah_logged_in', '1'); } catch (err) {}
+        // redirect ke dashboard
+        window.location.href = "dashboard.html";
+      } else {
+        showError();
+      }
+    } catch (err) {
+      console.error("Error login:", err);
+      showError();
+    }
+  }
+
+  function showError() {
+    const err = document.getElementById('errorMsg');
+    const card = document.getElementById('card');
+    err.classList.remove('hidden');
+    card.style.animation = 'shake 500ms';
+    setTimeout(() => { card.style.animation = ''; }, 500);
+  }
+
+  function hideError() {
+    document.getElementById('errorMsg').classList.add('hidden');
+  }
+
+  window.addEventListener('load', () => {
+    const nipInput = document.getElementById('nip');
+    if (nipInput) nipInput.focus();
+  });
+</script>
+
+</body>
+</html>

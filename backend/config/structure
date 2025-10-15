@@ -1,0 +1,12 @@
+backend/
+│── server.js
+│── config/
+│   └── db.js
+│── routes/
+│   ├── auth.js
+│   ├── gedung.js
+│   └── opname.js
+│── controllers/
+│   ├── authController.js
+│   ├── gedungController.js
+│   └── opnameController.js
